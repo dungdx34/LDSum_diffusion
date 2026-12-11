@@ -1,8 +1,3 @@
-# Do Auxiliary Diffusion Objectives Help Memory Planning for Long-Document Summarization?
-
-Code for the IEEE Access paper *"Do Auxiliary Diffusion Objectives Help Memory Planning for Long-Document
-Summarization? A Controlled Study"* (Doan, Tran, Nguyen, Phan).
-
 **HyRe** (Hybrid Retrieval) adds a 38.9M-parameter plan module to a frozen, fine-tuned LED-large-16384:
 the encoded document is pooled into a chunk memory, a trainable top-k (Hopfield-style) read selects chunks,
 and 32 learned queries attend to the memory and to the tokens of the selected chunks. The resulting
@@ -58,7 +53,7 @@ write a Markdown report in `$OUT`. Run them from `hyre/`, e.g. `GPU_LIST="0 1" b
 | Examples (Table 17) | `python example_dump.py` | |
 | Length-matched comparison (diagnostic, not in the paper) | `run/16_length_match.sh` | `LENGTH_MATCH.md` |
 
-Evaluation protocol (identical for all systems): beam 4, no-repeat 4-grams, repetition penalty 1.5, length
+Evaluation protocol (identical for all LED-based systems; the Qwen3 baselines choose on validation between this setting and plain beam search, see Section IV-C of the paper): beam 4, no-repeat 4-grams, repetition penalty 1.5, length
 penalty 1.0, at most 512 new tokens; Perl ROUGE-1.5.5 (`-m -n 2`, Porter stemming), summary-level ROUGE-Lsum
 (sentences split with NLTK) and sequence-level ROUGE-L reported separately; BERTScore F1 with
 `bert-base-uncased`, layer 8, no IDF, no rescaling; paired bootstrap with 1,000 resamples.
