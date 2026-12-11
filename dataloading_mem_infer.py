@@ -1,3 +1,4 @@
+import os
 from torch.utils.data import DataLoader, Dataset
 import torch
 import random
@@ -149,7 +150,8 @@ class SummarizationDataset(Dataset):
     def __getitem__(self, idx):
         entry = self.dataset[idx]
         # single doc setting
-        all_docs = entry["article_text"]
+        # arXiv/PubMed (Cohan et al.): article_text = list of sentences; Gov-Report/BookSum jsonl: source = string
+        all_docs = entry["article_text"] if "article_text" in entry else [entry["source"]]
         concatenated_sources = concatenate_documents_by_length(all_docs, self.with_sent_sep, self.tokenizer, self.max_input_len, num_doc=1)
 
         input_ids_source = self.tokenizer.convert_tokens_to_ids(concatenated_sources[0])
@@ -157,7 +159,7 @@ class SummarizationDataset(Dataset):
         # # construct graph of source documents online
         # words_positions_source, sents_positions_source, docs_positions_source, heterograph_data = prepare_graph(concatenated_source, self.glove, online=True)
 
-        tgt = entry["abstract_text"]
+        tgt = entry["abstract_text"] if "abstract_text" in entry else [entry["target"]]
         tokenized_tgs = tokenize_tgs(tgt, False, self.tokenizer, self.max_output_len)
         output_ids = self.tokenizer.convert_tokens_to_ids(tokenized_tgs)
 
@@ -250,9 +252,10 @@ def collate_fn(batch):
                 "global_attention_mask": global_attention_mask, "tgt": tgt}, None
 
 def get_dataloader_summ(args, tokenizer, split_name, num_workers, is_shuffle):
-    dataset_all = load_dataset('json',
-                               data_files=args.data_path + '%s/%s.txt' % (args.dataset_name, split_name),
-                               split='all')
+    # arXiv/PubMed are distributed as <split>.txt (one json per line), Gov-Report/BookSum as <split>.jsonl
+    stem = args.data_path + '%s/%s' % (args.dataset_name, split_name)
+    data_file = stem + '.txt' if os.path.exists(stem + '.txt') else stem + '.jsonl'
+    dataset_all = load_dataset('json', data_files=data_file, split='all')
     print("dataset all", len(dataset_all))
 
     random.seed(args.rand_seed)  # This is to control random selection of training and testing samples

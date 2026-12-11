@@ -1,0 +1,11 @@
+# HyRe (revised model) and the evaluation pipeline; tested with Python 3.10-3.12, torch 2.4-2.11
+torch>=2.1
+transformers>=4.51        # LED + Qwen3; non-reentrant gradient checkpointing for the gated variant
+datasets>=2.14
+numpy
+nltk                      # sentence splitting (punkt_tab) for ROUGE-Lsum
+rouge-score               # fallback when the Perl ROUGE-1.5.5 is not installed
+bert-score
+scipy
+# official Perl ROUGE-1.5.5 (as in the paper): needs Perl and DB_File, no pyrouge
+# AlignScore-large checkpoint + roberta-large, albert-xlarge-vitaminc-mnli: for factuality.py
